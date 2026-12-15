@@ -23,12 +23,12 @@ jobs:
               out="$d/clips/$id.mp4"; [ -s "$out" ] && continue
               raw="/tmp/$id.raw"
               curl -fsSL -A "$UA" -o "$raw" "https://www.pexels.com/download/video/$id/" || true
-              if ! ffprobe -v error "$raw" >/dev/null 2>&1; then
+              if ! ffprobe -v error "$raw" </dev/null >/dev/null 2>&1; then
                 url=$(curl -fsSL -A "$UA" "https://www.pexels.com/video/$id/" | grep -oE 'https://videos\.pexels\.com/video-files/[^"\\ ]+\.mp4' | head -n1)
                 [ -n "$url" ] && curl -fsSL -A "$UA" -o "$raw" "$url" || true
               fi
-              if ffprobe -v error "$raw" >/dev/null 2>&1; then
-                ffmpeg -v error -y -i "$raw" -t 8 -an -vf "scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,fps=25" -c:v libx264 -preset veryfast -crf 26 "$out"
+              if ffprobe -v error "$raw" </dev/null >/dev/null 2>&1; then
+                ffmpeg -nostdin -v error -y -i "$raw" -t 8 -an -vf "scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,fps=25" -c:v libx264 -preset veryfast -crf 26 "$out"
                 echo "OK $id"
               else
                 echo "FEHLER $id" | tee -a "$d/clips/FEHLER.txt"
